@@ -1,0 +1,250 @@
+{
+  "seed": 13,
+  "dedupe": {
+    "raw_lines": 199992,
+    "after_cleaning": 174844,
+    "exact_duplicates": 1292,
+    "near_duplicates": 309,
+    "kept": 173243,
+    "example_groups": [
+      [
+        "삼가 고인의 명복을 빕니다",
+        "삼가 고인의 명복을 빕니다 꾸벅"
+      ],
+      [
+        "추억의 영화 ㅋㅋ",
+        "추억의 영화 ㅋ"
+      ],
+      [
+        "재밌게 잘 봤습니다",
+        "재밌게 잘 봤습니다 일"
+      ],
+      [
+        "말이 필요없는 영화",
+        "말이 필요없는 영화에요"
+      ],
+      [
+        "정말 최고의 영화",
+        "정말 최고의 영화다"
+      ]
+    ]
+  },
+  "corpus_sizes": {
+    "reviews_after_dedupe": 173243,
+    "news_after_cleaning": 72019
+  },
+  "clustering": [
+    {
+      "k": 2,
+      "purity": 0.9653,
+      "clusters": [
+        {
+          "size": 9856,
+          "review_share": 0.027901785714285716,
+          "top_terms": [
+            "했다",
+            "에서",
+            "으로",
+            "다고",
+            "있다",
+            "이라",
+            "라고",
+            "하고"
+          ]
+        },
+        {
+          "size": 10144,
+          "review_share": 0.9586947949526814,
+          "top_terms": [
+            "영화",
+            "재미",
+            "ㅋㅋ",
+            "너무",
+            "니다",
+            "는데",
+            "재밌",
+            "정말"
+          ]
+        }
+      ]
+    },
+    {
+      "k": 8,
+      "purity": 0.9205,
+      "clusters": [
+        {
+          "size": 5736,
+          "review_share": 0.8134588563458857,
+          "top_terms": [
+            "니다",
+            "ㅋㅋ",
+            "지만",
+            "습니",
+            "는데",
+            "습니다",
+            "연기",
+            "하다"
+          ]
+        },
+        {
+          "size": 5861,
+          "review_share": 0.004436103054086334,
+          "top_terms": [
+            "했다",
+            "에서",
+            "다고",
+            "으로",
+            "이라",
+            "말했",
+            "말했다",
+            "라고"
+          ]
+        },
+        {
+          "size": 1090,
+          "review_share": 1.0,
+          "top_terms": [
+            "진짜",
+            "재미",
+            "재밌",
+            "어요",
+            "ㅋㅋ",
+            "네요",
+            "재미있",
+            "미있"
+          ]
+        },
+        {
+          "size": 566,
+          "review_share": 0.9575971731448764,
+          "top_terms": [
+            "최고",
+            "드라마",
+            "라마",
+            "드라",
+            "최고의",
+            "고의",
+            "영화",
+            "최고다"
+          ]
+        },
+        {
+          "size": 2316,
+          "review_share": 0.9727979274611399,
+          "top_terms": [
+            "영화",
+            "영화를",
+            "영화는",
+            "화는",
+            "화를",
+            "영화가",
+            "화가",
+            "이런"
+          ]
+        },
+        {
+          "size": 2725,
+          "review_share": 0.022752293577981652,
+          "top_terms": [
+            "있다",
+            "하고",
+            "들은",
+            "다고",
+            "으로",
+            "한다",
+            "있다고",
+            "들이"
+          ]
+        },
+        {
+          "size": 1006,
+          "review_share": 0.679920477137177,
+          "top_terms": [
+            "없다",
+            "스토리",
+            "스토",
+            "토리",
+            "없는",
+            "있는",
+            "없고",
+            "재미"
+          ]
+        },
+        {
+          "size": 700,
+          "review_share": 0.9671428571428572,
+          "top_terms": [
+            "너무",
+            "영화",
+            "재미",
+            "어요",
+            "재밌",
+            "네요",
+            "연기",
+            "너무나"
+          ]
+        }
+      ]
+    }
+  ],
+  "interpolation": {
+    "order": 5,
+    "in_domain_sentences": 2000,
+    "out_of_domain_sentences": 30000,
+    "test_ppl_in_domain_only": 31.63324384395568,
+    "test_ppl_out_of_domain_only": 87.94080304685396,
+    "em_weights": {
+      "in_domain": 0.7784333976799821,
+      "out_of_domain": 0.2215666023200178
+    },
+    "test_ppl_interpolated": 27.284217312073707,
+    "test_ppl_equal_weights": 28.975331801141003
+  },
+  "pruning": {
+    "train_sentences": 40000,
+    "order": 5,
+    "curve": [
+      {
+        "min_count": 1,
+        "size": 1656106,
+        "test_ppl": 16.63148625217036
+      },
+      {
+        "min_count": 2,
+        "size": 313704,
+        "test_ppl": 17.283669827970662
+      },
+      {
+        "min_count": 3,
+        "size": 155108,
+        "test_ppl": 18.963684723712902
+      },
+      {
+        "min_count": 5,
+        "size": 73264,
+        "test_ppl": 22.131547222453566
+      },
+      {
+        "min_count": 10,
+        "size": 29141,
+        "test_ppl": 28.21104753707776
+      },
+      {
+        "min_count": 20,
+        "size": 12381,
+        "test_ppl": 38.59629366280651
+      }
+    ]
+  },
+  "moore_lewis": {
+    "pool": 35000,
+    "pool_review_share": 0.1,
+    "seed_in_domain": 1000,
+    "budget": 3500,
+    "selected_review_share_moore_lewis": 0.896,
+    "selected_review_share_random": 0.10285714285714286,
+    "test_ppl_moore_lewis": 27.067696180068012,
+    "test_ppl_random": 57.45452326121546
+  },
+  "runtime_seconds": 46
+}

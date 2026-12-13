@@ -1,0 +1,276 @@
+{
+  "utterances": 2000,
+  "note": "synthetic hypotheses on real sentences",
+  "systems": {
+    "spacing_heavy": {
+      "cer": 0.0018901090592927212,
+      "cer_ci95": [
+        0.001223501152031443,
+        0.002645709454878291
+      ],
+      "jer": 0.0019018251260056976,
+      "wer": 0.28001962467803265,
+      "ser": 0.015,
+      "cer_without_number_normalisation": 0.012569938000907303,
+      "error_category_share": {
+        "spacing": 0.8535,
+        "number_format": 0.119,
+        "particle": 0.0,
+        "single_jamo": 0.0,
+        "deletion": 0.0123,
+        "insertion": 0.0,
+        "other": 0.0152
+      },
+      "top_syllable_confusions": [],
+      "top_jamo_confusions": []
+    },
+    "acoustic": {
+      "cer": 0.04311338764246697,
+      "cer_ci95": [
+        0.04045893752432487,
+        0.04591913494083958
+      ],
+      "jer": 0.032667564098550546,
+      "wer": 0.10591193425732859,
+      "ser": 0.492,
+      "cer_without_number_normalisation": 0.043078028126417665,
+      "error_category_share": {
+        "spacing": 0.0725,
+        "number_format": 0.0,
+        "particle": 0.0976,
+        "single_jamo": 0.5132,
+        "deletion": 0.2092,
+        "insertion": 0.0,
+        "other": 0.1074
+      },
+      "top_syllable_confusions": [
+        [
+          "는",
+          "가",
+          39
+        ],
+        [
+          "에",
+          "애",
+          38
+        ],
+        [
+          "는",
+          "느",
+          25
+        ],
+        [
+          "영",
+          "여",
+          24
+        ],
+        [
+          "을",
+          "이",
+          23
+        ],
+        [
+          "은",
+          "이",
+          23
+        ],
+        [
+          "을",
+          "으",
+          22
+        ],
+        [
+          "이",
+          "은",
+          20
+        ]
+      ],
+      "top_jamo_confusions": [
+        [
+          "final",
+          "ㄴ",
+          "∅",
+          283
+        ],
+        [
+          "final",
+          "ㄹ",
+          "∅",
+          163
+        ],
+        [
+          "medial",
+          "ㅐ",
+          "ㅔ",
+          118
+        ],
+        [
+          "medial",
+          "ㅔ",
+          "ㅐ",
+          118
+        ],
+        [
+          "final",
+          "ㅇ",
+          "∅",
+          111
+        ],
+        [
+          "final",
+          "ㄱ",
+          "∅",
+          57
+        ],
+        [
+          "medial",
+          "ㅡ",
+          "ㅏ",
+          56
+        ],
+        [
+          "final",
+          "ㅁ",
+          "∅",
+          51
+        ]
+      ]
+    },
+    "acoustic_tuned": {
+      "cer": 0.031092294025365265,
+      "cer_ci95": [
+        0.028490291378678933,
+        0.03380077446822734
+      ],
+      "jer": 0.023361925930563816,
+      "wer": 0.08138108671654605,
+      "ser": 0.39,
+      "cer_without_number_normalisation": 0.0311129593225465,
+      "error_category_share": {
+        "spacing": 0.0997,
+        "number_format": 0.0,
+        "particle": 0.1134,
+        "single_jamo": 0.527,
+        "deletion": 0.1876,
+        "insertion": 0.0,
+        "other": 0.0723
+      },
+      "top_syllable_confusions": [
+        [
+          "에",
+          "애",
+          32
+        ],
+        [
+          "은",
+          "이",
+          27
+        ],
+        [
+          "이",
+          "은",
+          25
+        ],
+        [
+          "는",
+          "느",
+          22
+        ],
+        [
+          "는",
+          "가",
+          20
+        ],
+        [
+          "가",
+          "는",
+          18
+        ],
+        [
+          "을",
+          "이",
+          17
+        ],
+        [
+          "를",
+          "가",
+          14
+        ]
+      ],
+      "top_jamo_confusions": [
+        [
+          "final",
+          "ㄴ",
+          "∅",
+          193
+        ],
+        [
+          "final",
+          "ㄹ",
+          "∅",
+          121
+        ],
+        [
+          "medial",
+          "ㅐ",
+          "ㅔ",
+          94
+        ],
+        [
+          "final",
+          "ㅇ",
+          "∅",
+          75
+        ],
+        [
+          "medial",
+          "ㅔ",
+          "ㅐ",
+          74
+        ],
+        [
+          "final",
+          "ㄱ",
+          "∅",
+          47
+        ],
+        [
+          "final",
+          "ㅁ",
+          "∅",
+          46
+        ],
+        [
+          "medial",
+          "ㅡ",
+          "ㅣ",
+          45
+        ]
+      ]
+    }
+  },
+  "paired_acoustic_vs_tuned": {
+    "unit": "char",
+    "rate_a": 0.04311338764246697,
+    "rate_b": 0.031092294025365265,
+    "delta": -0.012021093617101707,
+    "ci_low": -0.01587808831194727,
+    "ci_high": -0.00821542006590347,
+    "p_value": 0.0,
+    "b_wins": 710,
+    "a_wins": 448,
+    "ties": 842
+  },
+  "paired_on_150_utterances": {
+    "unit": "char",
+    "rate_a": 0.042314173375772327,
+    "rate_b": 0.03033139861449167,
+    "delta": -0.011982774761280658,
+    "ci_low": -0.020046035949831426,
+    "ci_high": -0.003935793237810212,
+    "p_value": 0.007,
+    "b_wins": 60,
+    "a_wins": 32,
+    "ties": 58
+  }
+}
