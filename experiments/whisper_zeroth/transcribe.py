@@ -106,7 +106,7 @@ def main() -> None:
                 nbest[int(i)] = cand
         torch.cuda.synchronize()
         secs = time.time() - t0
-        base = args.out / f"{tag}_beam{k}"
+        base = args.out / f"{tag}_beam{k}{'' if args.split == 'test' else '_' + args.split}"
         with open(f"{base}.tsv", "w", encoding="utf-8") as f:
             for i, r in enumerate(rows):
                 f.write(f"{r[2]}\t{hyps[i]}\n")
