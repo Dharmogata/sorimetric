@@ -125,14 +125,22 @@ Zeroth's test speakers are not in train, but its sentences are. The corpus has a
 | **fine-tuned, beam 5 + LM rescoring** | **6.32% (5.15–8.40)** | **3.57%** | **22.54%** |
 | fine-tuned, 8-bit weights, greedy | 7.42% (5.84–9.86) | 4.48% | 24.20% |
 
+![CER with 95% bootstrap intervals for each system](experiments/whisper_zeroth/figures/cer_by_system.png)
+
 What the paired bootstrap tests (`sorimetric compare`) say:
 
 * **Beam search helps:** beam 5 vs greedy, −0.91 CER points, p < 0.001.
-* **Fine-tuning mostly changes the style.** WER falls by 8.7 points because the model learns the corpus's spacing and spelled-out numbers. The CER gain (6.96% → 6.53%) is not significant (p = 0.49; 167 utterances better, 121 worse). One cause is a single repetition loop: the fine-tuned model repeats one phrase five times on one utterance (161 character errors on a 63-character reference). Leaving out each system's three worst utterances gives 6.40% → 5.52%. Fine-tuning also removed a hallucination the base model produced on another utterance. Dev loss was lowest at 500 of 1,500 steps (0.245 vs 0.256 at the end). With only 1,859 distinct training sentences, the model starts to memorise text.
+* **Fine-tuning mostly changes the style.** WER falls by 8.7 points, mostly because the model learns to spell out numbers as the transcripts do (number-format error regions 74 → 0). Spacing and single-jamo regions do not fall (174 → 205 and 185 → 208). The CER gain (6.96% → 6.53%) is not significant (p = 0.49; 167 utterances better, 121 worse). One cause is a single repetition loop: the fine-tuned model repeats one phrase five times on one utterance (161 character errors on a 63-character reference). Leaving out each system's three worst utterances gives 6.40% → 5.52%. Fine-tuning also removed a hallucination the base model produced on another utterance. Dev loss was lowest at 500 of 1,500 steps (0.245 vs 0.256 at the end). With only 1,859 distinct training sentences, the model starts to memorise text.
 * **LM rescoring helps.** The LM is a char 5-gram from the `lm` module: one model on the 1,859 training sentences and one on 40k news sentences (korean-english-park, none of which match a dev or test sentence). Each beam is scored as `AM + λ·LM`, with the LM log-probability averaged per character. EM on dev text set the mixture weights to 0.49 / 0.51; Zeroth's prompts are news sentences, so the news LM is as useful as the in-domain one. λ = 0.25 was picked on dev (dev CER 5.62% → 5.37%), and test was scored once. Result: −0.21 CER points, 95% CI −0.38 to −0.03, p = 0.026, 70 utterances better and 34 worse. The 5-best oracle is 4.98%, so most of the available gain is still left.
 * **8-bit weights (bitsandbytes LLM.int8) cut weight memory from 461 MB to 272 MB** with no significant CER change: p = 0.35 for the base model, p = 0.54 for the fine-tuned one. Greedy decoding was 2.4–3.8× *slower*, though (RTF 0.011–0.018 → 0.041). This kind of quantisation saves memory, not time; for speed, use an inference engine with int8 kernels.
 
+![LM weight vs dev CER](experiments/whisper_zeroth/figures/lm_weight.png)
+
+![Error regions by Korean category, base vs fine-tuned](experiments/whisper_zeroth/figures/error_categories.png)
+
 Error analysis of the base model (`sorimetric errors`) puts 20% of error regions in single-jamo confusions. The top confusions are ㅎ→ㅇ (intervocalic /h/ weakening), ㅐ→ㅔ (a merged vowel pair in modern Seoul speech) and 에↔의 (the particle 의 is usually pronounced [에]). These errors are acoustically ambiguous, so they are what an LM can fix.
+
+![Training and dev loss](experiments/whisper_zeroth/figures/training_curve.png)
 
 Training: full fine-tuning, AdamW (lr 1e-5, 200 warm-up steps, then linear decay), effective batch 16, bf16 autocast, 1,500 steps (1.8 epochs). It took 62 minutes on the laptop GPU.
 
@@ -145,6 +153,7 @@ python finetune.py WORK_DIR DATA_DIR CKPT_DIR
 python transcribe.py WORK_DIR DATA_DIR results --model CKPT_DIR --tag ft-small --beams 1 5
 python transcribe.py WORK_DIR DATA_DIR results --model CKPT_DIR --tag ft-small --split dev --beams 5
 python rescore.py WORK_DIR NEWS_TXT results --tag ft-small
+python make_figures.py                              # needs matplotlib
 ```
 
 `run_finetune.sh` and `run_post.sh` run these steps in order. One implementation note: in `transformers` 4.57, `WhisperForConditionalGeneration.generate(num_return_sequences=k)` returned the 1-best k times. For a real n-best, `transcribe.py` calls the generic beam search with the Korean transcription prompt forced.
