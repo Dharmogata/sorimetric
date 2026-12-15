@@ -1,0 +1,14 @@
+{
+  "model": "/home/dharmogata/asr-data/ckpt/whisper-small-zeroth",
+  "split": "test",
+  "beams": 5,
+  "int8": false,
+  "utterances": 457,
+  "audio_seconds": 4287.3,
+  "decode_seconds": 219.7,
+  "rtf": 0.0512,
+  "weights_mb": 461.1,
+  "peak_gpu_mb": 3857.7,
+  "batch": 4,
+  "gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU"
+}

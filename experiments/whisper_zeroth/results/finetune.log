@@ -1,3 +1,36 @@
 loaded 13128 train / 200 dev in 7s
 step 0 dev_loss 0.6637
 step 50/1500 loss 0.5628 lr 2.55e-06 2.39s/step eta 58min
+step 100/1500 loss 0.2851 lr 5.05e-06 2.38s/step eta 55min
+step 150/1500 loss 0.2341 lr 7.55e-06 2.41s/step eta 54min
+step 200/1500 loss 0.2163 lr 1.00e-05 2.39s/step eta 52min
+step 250/1500 loss 0.1982 lr 9.62e-06 2.38s/step eta 50min
+step 300/1500 loss 0.1826 lr 9.23e-06 2.38s/step eta 48min
+step 350/1500 loss 0.1605 lr 8.85e-06 2.37s/step eta 45min
+step 400/1500 loss 0.1558 lr 8.46e-06 2.36s/step eta 43min
+step 450/1500 loss 0.1453 lr 8.08e-06 2.35s/step eta 41min
+step 500/1500 loss 0.1339 lr 7.69e-06 2.35s/step eta 39min
+step 500 dev_loss 0.2448
+step 550/1500 loss 0.1217 lr 7.31e-06 2.37s/step eta 37min
+step 600/1500 loss 0.1244 lr 6.92e-06 2.37s/step eta 35min
+step 650/1500 loss 0.1116 lr 6.54e-06 2.36s/step eta 33min
+step 700/1500 loss 0.1135 lr 6.15e-06 2.36s/step eta 31min
+step 750/1500 loss 0.1097 lr 5.77e-06 2.36s/step eta 30min
+step 800/1500 loss 0.0989 lr 5.38e-06 2.35s/step eta 27min
+step 850/1500 loss 0.0652 lr 5.00e-06 2.36s/step eta 26min
+step 900/1500 loss 0.0450 lr 4.62e-06 2.38s/step eta 24min
+step 950/1500 loss 0.0525 lr 4.23e-06 2.38s/step eta 22min
+step 1000/1500 loss 0.0436 lr 3.85e-06 2.40s/step eta 20min
+step 1000 dev_loss 0.2501
+step 1050/1500 loss 0.0447 lr 3.46e-06 2.42s/step eta 18min
+step 1100/1500 loss 0.0468 lr 3.08e-06 2.43s/step eta 16min
+step 1150/1500 loss 0.0411 lr 2.69e-06 2.45s/step eta 14min
+step 1200/1500 loss 0.0419 lr 2.31e-06 2.45s/step eta 12min
+step 1250/1500 loss 0.0399 lr 1.92e-06 2.46s/step eta 10min
+step 1300/1500 loss 0.0392 lr 1.54e-06 2.46s/step eta 8min
+step 1350/1500 loss 0.0421 lr 1.15e-06 2.46s/step eta 6min
+step 1400/1500 loss 0.0455 lr 7.69e-07 2.46s/step eta 4min
+step 1450/1500 loss 0.0380 lr 3.85e-07 2.47s/step eta 2min
+step 1500/1500 loss 0.0432 lr 0.00e+00 2.46s/step eta 0min
+step 1500 dev_loss 0.2555
+saved /home/dharmogata/asr-data/ckpt/whisper-small-zeroth
