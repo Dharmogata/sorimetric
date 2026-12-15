@@ -101,14 +101,61 @@ Pruning singletons removes 81% of the model for +4% perplexity. The curve gets s
 
 ## Evaluating a real model
 
-`examples/whisper_zeroth/run.py` transcribes the Zeroth-Korean test set (CC BY 4.0) with any Whisper checkpoint and one or more beam sizes. It writes TSVs for `sorimetric sweep` and `sorimetric errors`. It needs Hugging Face access and preferably a GPU, so it is **not run in CI and its results are not reported here**.
+`experiments/whisper_zeroth/` fine-tunes Whisper-small on Zeroth-Korean (CC BY 4.0), rescores its beams with the `lm` module, and compares 8-bit weights. All of it is scored with this library. The hypotheses, n-best lists, logs and decode timings are in `experiments/whisper_zeroth/results/`. It needs a GPU and is not run in CI. These numbers come from one RTX 3080 Ti Laptop GPU and one training seed.
+
+### A text leak in the standard split
+
+Zeroth's test speakers are not in train, but its sentences are. The corpus has about 3,000 sentences, each read by several speakers, and **456 of the 457 test sentences are also read in the training set**. Fine-tuning on the raw train split, or training an LM on its transcripts, would let a model memorise the test text. `prepare.py` makes speaker- *and* text-disjoint splits:
+
+| Split | Utterances | Sentences | Speakers |
+|---|---|---|---|
+| train (3,030 test-sentence readings and all dev-sentence readings removed) | 13,128 | 1,859 | 99 |
+| dev (for early checks and LM tuning) | 805 | 722 | 6 |
+| test (unchanged) | 457 | 457 | 10 |
+
+### Results on the test set
+
+| System | CER (95% CI) | JER | WER |
+|---|---|---|---|
+| whisper-small, greedy | 7.86% (7.07–8.72) | 4.65% | 33.29% |
+| whisper-small, beam 5 | 6.96% (6.14–7.82) | 4.09% | 31.95% |
+| whisper-small, 8-bit weights, greedy | 8.33% (7.09–9.94) | 4.97% | 34.11% |
+| fine-tuned, greedy | 7.54% (5.90–9.89) | 4.70% | 24.82% |
+| fine-tuned, beam 5 | 6.53% (5.33–8.65) | 3.68% | 23.25% |
+| **fine-tuned, beam 5 + LM rescoring** | **6.32% (5.15–8.40)** | **3.57%** | **22.54%** |
+| fine-tuned, 8-bit weights, greedy | 7.42% (5.84–9.86) | 4.48% | 24.20% |
+
+What the paired bootstrap tests (`sorimetric compare`) say:
+
+* **Beam search helps:** beam 5 vs greedy, −0.91 CER points, p < 0.001.
+* **Fine-tuning mostly changes the style.** WER falls by 8.7 points because the model learns the corpus's spacing and spelled-out numbers. The CER gain (6.96% → 6.53%) is not significant (p = 0.49; 167 utterances better, 121 worse). One cause is a single repetition loop: the fine-tuned model repeats one phrase five times on one utterance (161 character errors on a 63-character reference). Leaving out each system's three worst utterances gives 6.40% → 5.52%. Fine-tuning also removed a hallucination the base model produced on another utterance. Dev loss was lowest at 500 of 1,500 steps (0.245 vs 0.256 at the end). With only 1,859 distinct training sentences, the model starts to memorise text.
+* **LM rescoring helps.** The LM is a char 5-gram from the `lm` module: one model on the 1,859 training sentences and one on 40k news sentences (korean-english-park, none of which match a dev or test sentence). Each beam is scored as `AM + λ·LM`, with the LM log-probability averaged per character. EM on dev text set the mixture weights to 0.49 / 0.51; Zeroth's prompts are news sentences, so the news LM is as useful as the in-domain one. λ = 0.25 was picked on dev (dev CER 5.62% → 5.37%), and test was scored once. Result: −0.21 CER points, 95% CI −0.38 to −0.03, p = 0.026, 70 utterances better and 34 worse. The 5-best oracle is 4.98%, so most of the available gain is still left.
+* **8-bit weights (bitsandbytes LLM.int8) cut weight memory from 461 MB to 272 MB** with no significant CER change: p = 0.35 for the base model, p = 0.54 for the fine-tuned one. Greedy decoding was 2.4–3.8× *slower*, though (RTF 0.011–0.018 → 0.041). This kind of quantisation saves memory, not time; for speed, use an inference engine with int8 kernels.
+
+Error analysis of the base model (`sorimetric errors`) puts 20% of error regions in single-jamo confusions. The top confusions are ㅎ→ㅇ (intervocalic /h/ weakening), ㅐ→ㅔ (a merged vowel pair in modern Seoul speech) and 에↔의 (the particle 의 is usually pronounced [에]). These errors are acoustically ambiguous, so they are what an LM can fix.
+
+Training: full fine-tuning, AdamW (lr 1e-5, 200 warm-up steps, then linear decay), effective batch 16, bf16 autocast, 1,500 steps (1.8 epochs). It took 62 minutes on the laptop GPU.
 
 ```bash
-pip install "transformers>=4.40" datasets soundfile librosa torch accelerate
-python examples/whisper_zeroth/run.py --model openai/whisper-small --beams 1 5 --limit 500
-sorimetric sweep  out/ref.tsv out/whisper-small_beam1.tsv out/whisper-small_beam5.tsv
-sorimetric errors out/ref.tsv out/whisper-small_beam5.tsv
+pip install soundfile librosa torch transformers accelerate bitsandbytes pyarrow
+cd experiments/whisper_zeroth
+python prepare.py DATA_DIR WORK_DIR                 # parquet files from kresnik/zeroth_korean
+python transcribe.py WORK_DIR DATA_DIR results --beams 1 5
+python finetune.py WORK_DIR DATA_DIR CKPT_DIR
+python transcribe.py WORK_DIR DATA_DIR results --model CKPT_DIR --tag ft-small --beams 1 5
+python transcribe.py WORK_DIR DATA_DIR results --model CKPT_DIR --tag ft-small --split dev --beams 5
+python rescore.py WORK_DIR NEWS_TXT results --tag ft-small
 ```
+
+`run_finetune.sh` and `run_post.sh` run these steps in order. One implementation note: in `transformers` 4.57, `WhisperForConditionalGeneration.generate(num_return_sequences=k)` returned the 1-best k times. For a real n-best, `transcribe.py` calls the generic beam search with the Korean transcription prompt forced.
+
+Not done yet:
+* shallow fusion, where the LM scores each step inside the beam search;
+* temperature fallback for repetition loops (all five beams of the looping utterance repeat, so a compression-ratio filter over the n-best cannot fix it);
+* early stopping;
+* multiple training seeds.
+
+The older single-script example in `examples/whisper_zeroth/run.py` still works for scoring any checkpoint.
 
 ## Known limitations
 
@@ -119,4 +166,4 @@ sorimetric errors out/ref.tsv out/whisper-small_beam5.tsv
 
 ## License
 
-MIT for the code. The corpora keep their own licences (NSMC: CC0; korean-english-park: CC BY-SA 3.0; Zeroth-Korean: CC BY 4.0).
+MIT for the code. The corpora keep their own licences (NSMC: CC0; korean-english-park: CC BY-SA 3.0; Zeroth-Korean: CC BY 4.0). The Zeroth-Korean transcripts and model outputs in `experiments/whisper_zeroth/results/` are shared under the same CC BY 4.0 licence, with attribution to the Zeroth project.
