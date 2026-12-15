@@ -1,0 +1,14 @@
+{
+  "model": "openai/whisper-small",
+  "split": "test",
+  "beams": 1,
+  "int8": false,
+  "utterances": 457,
+  "audio_seconds": 4287.3,
+  "decode_seconds": 46.3,
+  "rtf": 0.0108,
+  "weights_mb": 461.1,
+  "peak_gpu_mb": 3216.7,
+  "batch": 16,
+  "gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU"
+}

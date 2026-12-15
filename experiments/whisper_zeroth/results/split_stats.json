@@ -1,0 +1,13 @@
+{
+  "train_raw_utts": 22263,
+  "train_utts_reading_a_test_sentence": 3030,
+  "test_sentences_also_in_train": 456,
+  "train_utts": 13128,
+  "train_sentences": 1859,
+  "train_speakers": 99,
+  "dev_utts": 805,
+  "dev_sentences": 722,
+  "dev_speakers": 6,
+  "test_utts": 457,
+  "test_speakers": 10
+}
