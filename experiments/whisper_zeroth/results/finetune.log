@@ -1,0 +1,3 @@
+loaded 13128 train / 200 dev in 7s
+step 0 dev_loss 0.6637
+step 50/1500 loss 0.5628 lr 2.55e-06 2.39s/step eta 58min

@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import io
 import json
 import time
@@ -22,7 +23,7 @@ import numpy as np
 import pyarrow.parquet as pq
 import soundfile as sf
 import torch
-from transformers import WhisperForConditionalGeneration, WhisperProcessor
+from transformers import GenerationMixin, WhisperForConditionalGeneration, WhisperProcessor
 
 
 def load_audio(data: Path, rows: list) -> list[np.ndarray]:
@@ -73,6 +74,12 @@ def main() -> None:
         dtype = torch.float16
     model.eval()
     weight_mb = model.get_memory_footprint() / 2**20
+    prompt = proc.tokenizer.convert_tokens_to_ids(
+        ["<|startoftranscript|>", "<|ko|>", "<|transcribe|>", "<|notimestamps|>"]
+    )
+    gen_cfg = copy.deepcopy(model.generation_config)
+    gen_cfg.forced_decoder_ids = None
+    gen_cfg.begin_suppress_tokens = None
     tag = args.tag or args.model.rstrip("/").split("/")[-1] + ("_int8" if args.int8 else "")
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -88,16 +95,21 @@ def main() -> None:
                 [audio[i] for i in idx], sampling_rate=16000, return_tensors="pt"
             ).input_features.to("cuda", dtype)
             with torch.no_grad():
-                g = model.generate(
-                    feats,
-                    language="korean",
-                    task="transcribe",
-                    num_beams=k,
-                    num_return_sequences=k,
-                    max_new_tokens=200,
-                    return_dict_in_generate=True,
-                    output_scores=k > 1,
-                )
+                if k == 1:
+                    g = model.generate(
+                        feats, language="korean", task="transcribe",
+                        max_new_tokens=200, return_dict_in_generate=True,
+                    )
+                else:
+                    # Whisper's own generate() returns the 1-best k times when
+                    # num_return_sequences=k, so call the generic beam search
+                    # with the Korean transcription prompt forced as a prefix.
+                    dec = torch.tensor([prompt] * len(idx), device="cuda")
+                    g = GenerationMixin.generate(
+                        model, input_features=feats, decoder_input_ids=dec,
+                        generation_config=gen_cfg, num_beams=k, num_return_sequences=k,
+                        max_new_tokens=200, return_dict_in_generate=True, output_scores=True,
+                    )
             texts = proc.batch_decode(g.sequences, skip_special_tokens=True)
             scores = g.sequences_scores.tolist() if k > 1 else [0.0] * len(texts)
             for j, i in enumerate(idx):
